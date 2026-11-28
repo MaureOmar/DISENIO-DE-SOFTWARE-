@@ -1,1 +1,40 @@
 
+### Patrón Singleton
+
+**Definición:**
+
+Singleton es un patrón de diseño creacional que garantiza que una clase tenga una única instancia durante la ejecución de la aplicación y proporciona un punto de acceso global a ella.
+
+**¿Para qué sirve?**
+
+Permite centralizar y compartir un mismo objeto entre diferentes componentes, evitando crear múltiples instancias que podrían generar inconsistencias o duplicación de información.
+
+**¿Cómo funciona?**
+
+1. Declara un atributo estático privado que almacena la instancia.
+2. Utiliza un constructor privado para impedir que otras clases creen objetos directamente.
+3. Proporciona un método estático público para acceder a la instancia.
+4. Si la instancia todavía no existe (`null`), el método la crea.
+5. Si ya existe, devuelve la instancia almacenada.
+
+**Conceptos importantes:**
+
+- Instancia única: existe un solo objeto compartido.
+- Inicialización diferida: el objeto se crea cuando se solicita por primera vez.
+- Acceso global: distintos componentes pueden acceder al mismo objeto.
+- Encapsulamiento: la creación de instancias queda controlada por la propia clase.
+
+**Ventajas:**
+- Evita la creación de objetos duplicados.
+- Centraliza la gestión de un recurso compartido.
+- Facilita el acceso a configuraciones y servicios comunes.
+- Reduce la duplicación de información y ciertos problemas de consistencia.
+
+**Desventajas:**
+- Puede generar acoplamiento entre componentes.
+- Dificulta las pruebas unitarias si se utiliza directamente desde muchas clases.
+- Puede presentar problemas de concurrencia si no se protege correctamente la creación de la instancia.
+- Su uso excesivo puede dificultar el mantenimiento del sistema.
+
+**Ejemplos de aplicación:**
+Configuraciones globales, registros de eventos (Logger), gestores de conexiones y administradores de recursos compartidos.
