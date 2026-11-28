@@ -4,8 +4,7 @@ Sistema de Control de Riego para Invernaderos
 Patrón de diseño: Singleton
 Lenguaje: Java
 Modalidad: Aplicación de consola
-Integrantes: [Nombre del integrante 1] – [Nombre del integrante 2]
-
+Integrantes: Axel Farias, Omar Maure
 1. Introducción
 
 Este proyecto es un sistema de control de riego pensado para invernaderos pequeños y medianos que necesitan llevar un orden en el consumo de agua de sus sectores de cultivo.
