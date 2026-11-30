@@ -1,0 +1,526 @@
+INFORME DE PROYECTO
+Sistema de Control de Riego para Invernaderos
+
+Patrón de diseño: Singleton
+Lenguaje: Java
+Modalidad: Aplicación de consola
+Integrantes: Axel Farias, Omar Maure
+1. Introducción
+
+Este proyecto es un sistema de control de riego pensado para invernaderos pequeños y medianos que necesitan llevar un orden en el consumo de agua de sus sectores de cultivo.
+
+La aplicación maneja cuatro sectores de riego, controla cuánta agua queda, registra el consumo acumulado y no permite iniciar un riego si no alcanza el agua.
+
+Para lograrlo usamos el patrón Singleton en la clase ControlRiego, de modo que haya una sola instancia a cargo de todo el sistema.
+
+Lo desarrollamos en Java con interfaz de consola, poniendo el foco en aplicar bien la programación orientada a objetos, el diseño de clases y los principios SOLID.
+
+2. Problemática de negocio
+2.1 Contexto
+
+Imaginemos un establecimiento agrícola que produce hortalizas en invernaderos y tiene cuatro sectores de cultivo independientes: A, B, C y D.
+
+Cada sector necesita una cantidad distinta de agua, según sus cultivos y la superficie que ocupa.
+
+El agua sale de un depósito de capacidad limitada. Hoy el riego se maneja a mano, sin un registro central del consumo ni un control claro de cuánta agua hay disponible.
+
+2.2 Problema
+
+Sin un control centralizado pueden pasar varias cosas:
+
+Desperdicio de agua: se puede iniciar un riego sin tener en cuenta lo que ya se gastó antes.
+Falta de coordinación: dos sectores podrían querer usar al mismo tiempo un recurso de riego compartido.
+Sin registros: nadie sabe con precisión cuánta agua se consumió en total.
+Errores operativos: alguien podría arrancar un riego con el depósito casi vacío.
+Falta de información: es difícil saber cuánta agua queda y cuánta se usó.
+
+Todo esto genera costos innecesarios, complica la planificación de los cultivos y dificulta administrar un recurso clave para la actividad.
+
+2.3 Necesidad
+
+El establecimiento necesita una herramienta simple que centralice las operaciones de riego, controle el agua disponible y mantenga actualizada la información de consumo de cada sector.
+
+No se busca automatizar físicamente el riego, sino desarrollar un prototipo de software que simule y administre su funcionamiento lógico.
+
+3. Objetivos
+3.1 Objetivo general
+
+Desarrollar en Java un sistema de control de riego que administre cuatro sectores de cultivo a través de una única instancia de gestión, para controlar mejor la disponibilidad y el consumo de agua.
+
+3.2 Objetivos específicos
+Implementar el patrón Singleton para que exista una sola instancia de ControlRiego.
+Representar cada sector de cultivo con objetos de la clase Sector.
+Administrar la cantidad de agua disponible.
+Registrar el consumo total de las operaciones de riego.
+Permitir iniciar y detener el riego de los sectores.
+Validar que haya agua suficiente antes de iniciar un riego.
+Impedir operaciones que no correspondan al estado actual del sistema.
+Aplicar principios de diseño orientado a objetos y SOLID.
+4. Diseño de la solución
+4.1 Descripción general
+
+La solución es una aplicación de consola que centraliza la administración de los cuatro sectores del invernadero.
+
+La clase principal, ControlRiego, se encarga de la disponibilidad de agua, del registro del consumo y de saber qué sector está regando en cada momento.
+
+Para asegurar que todas las operaciones pasen por un único controlador, usamos el patrón Singleton.
+
+Por su parte, la clase Sector representa cada sector del invernadero y guarda su nombre, su consumo de agua y su estado actual.
+
+La clase Main arranca el programa y muestra las opciones al usuario.
+
+4.2 Funcionamiento
+
+El sistema funciona así:
+
+Al iniciar, obtiene la instancia única de ControlRiego.
+Se crean los cuatro sectores: A, B, C y D.
+El usuario entra al menú de consola.
+Elige un sector para iniciar su riego.
+El sistema verifica que no haya otro sector activo y que alcance el agua.
+Si todo está en orden, inicia el riego y actualiza los valores de consumo.
+El usuario puede detener el riego del sector activo.
+También puede consultar el agua disponible y el consumo total acumulado.
+4.3 Reglas de negocio
+
+Para que todo sea coherente, el sistema sigue estas reglas:
+
+Debe haber una única instancia de ControlRiego.
+Se administran cuatro sectores de cultivo.
+Solo un sector puede regar a la vez, ya que el modelo tiene un único atributo sectorActivo.
+No se puede iniciar un riego si el agua disponible es menor que el consumo requerido.
+Al iniciar el riego, ese consumo se descuenta del agua disponible.
+El consumo total aumenta con cada riego iniciado correctamente.
+Al detener el riego, el sector pasa a estado inactivo.
+Detener un riego no devuelve el agua que ya se consumió.
+No se puede detener un riego si no hay ningún sector activo.
+5. Diseño de clases
+
+El diseño se compone de tres clases principales.
+
+5.1 Clase ControlRiego
+
+Es el corazón del sistema. Administra las operaciones generales de riego y mantiene el estado compartido de los recursos.
+
+Atributos:
+
+instancia: ControlRiego: referencia estática a la única instancia de la clase.
+aguaDisponible: double: agua que queda en el depósito.
+consumoTotal: double: agua consumida hasta el momento.
+sectorActivo: Sector: sector que está regando actualmente.
+
+Métodos:
+
+ControlRiego(): constructor privado, para que no se pueda instanciar desde otras clases.
+getInstancia(): ControlRiego: devuelve la instancia única.
+iniciarRiego(): inicia el riego de un sector si se cumplen las condiciones.
+detenerRiego(): detiene el riego del sector activo.
+consultarConsumo(): muestra el consumo y el agua disponible.
+5.2 Clase Sector
+
+Representa cada sector de cultivo del sistema.
+
+Atributos:
+
+nombre: String: identificador del sector.
+consumo: double: agua que requiere una operación de riego.
+estado: boolean: indica si el sector está regando o detenido.
+
+Métodos:
+
+Sector(): constructor que inicializa los datos del sector.
+Getters: para consultar sus atributos.
+Setter de estado: para actualizar el estado del riego.
+
+Los cuatro sectores son objetos independientes creados a partir de esta misma clase.
+
+5.3 Clase Main
+
+Es el punto de entrada del programa.
+
+Se encarga de iniciar el sistema, crear los sectores y mostrar un menú interactivo con Scanner.
+
+Todo lo relacionado con el consumo y la disponibilidad de agua debe pasar por ControlRiego, para que Main no modifique esos valores directamente.
+
+6. Diagrama UML de clases
+
+El diagrama muestra la estructura propuesta y respeta los atributos y métodos definidos para ControlRiego y Sector.
+
+
+INFORME DE PROYECTO
+Sistema de Control de Riego para Invernaderos
+
+Patrón de diseño: Singleton
+Lenguaje: Java
+Modalidad: Aplicación de consola
+Integrantes: [Nombre del integrante 1] – [Nombre del integrante 2]
+
+1. Introducción
+
+Este proyecto es un sistema de control de riego pensado para invernaderos pequeños y medianos que necesitan llevar un orden en el consumo de agua de sus sectores de cultivo.
+
+La aplicación maneja cuatro sectores de riego, controla cuánta agua queda, registra el consumo acumulado y no permite iniciar un riego si no alcanza el agua.
+
+Para lograrlo usamos el patrón Singleton en la clase ControlRiego, de modo que haya una sola instancia a cargo de todo el sistema.
+
+Lo desarrollamos en Java con interfaz de consola, poniendo el foco en aplicar bien la programación orientada a objetos, el diseño de clases y los principios SOLID.
+
+2. Problemática de negocio
+2.1 Contexto
+
+Imaginemos un establecimiento agrícola que produce hortalizas en invernaderos y tiene cuatro sectores de cultivo independientes: A, B, C y D.
+
+Cada sector necesita una cantidad distinta de agua, según sus cultivos y la superficie que ocupa.
+
+El agua sale de un depósito de capacidad limitada. Hoy el riego se maneja a mano, sin un registro central del consumo ni un control claro de cuánta agua hay disponible.
+
+2.2 Problema
+
+Sin un control centralizado pueden pasar varias cosas:
+
+Desperdicio de agua: se puede iniciar un riego sin tener en cuenta lo que ya se gastó antes.
+Falta de coordinación: dos sectores podrían querer usar al mismo tiempo un recurso de riego compartido.
+Sin registros: nadie sabe con precisión cuánta agua se consumió en total.
+Errores operativos: alguien podría arrancar un riego con el depósito casi vacío.
+Falta de información: es difícil saber cuánta agua queda y cuánta se usó.
+
+Todo esto genera costos innecesarios, complica la planificación de los cultivos y dificulta administrar un recurso clave para la actividad.
+
+2.3 Necesidad
+
+El establecimiento necesita una herramienta simple que centralice las operaciones de riego, controle el agua disponible y mantenga actualizada la información de consumo de cada sector.
+
+No se busca automatizar físicamente el riego, sino desarrollar un prototipo de software que simule y administre su funcionamiento lógico.
+
+3. Objetivos
+3.1 Objetivo general
+
+Desarrollar en Java un sistema de control de riego que administre cuatro sectores de cultivo a través de una única instancia de gestión, para controlar mejor la disponibilidad y el consumo de agua.
+
+3.2 Objetivos específicos
+Implementar el patrón Singleton para que exista una sola instancia de ControlRiego.
+Representar cada sector de cultivo con objetos de la clase Sector.
+Administrar la cantidad de agua disponible.
+Registrar el consumo total de las operaciones de riego.
+Permitir iniciar y detener el riego de los sectores.
+Validar que haya agua suficiente antes de iniciar un riego.
+Impedir operaciones que no correspondan al estado actual del sistema.
+Aplicar principios de diseño orientado a objetos y SOLID.
+4. Diseño de la solución
+4.1 Descripción general
+
+La solución es una aplicación de consola que centraliza la administración de los cuatro sectores del invernadero.
+
+La clase principal, ControlRiego, se encarga de la disponibilidad de agua, del registro del consumo y de saber qué sector está regando en cada momento.
+
+Para asegurar que todas las operaciones pasen por un único controlador, usamos el patrón Singleton.
+
+Por su parte, la clase Sector representa cada sector del invernadero y guarda su nombre, su consumo de agua y su estado actual.
+
+La clase Main arranca el programa y muestra las opciones al usuario.
+
+4.2 Funcionamiento
+
+El sistema funciona así:
+
+Al iniciar, obtiene la instancia única de ControlRiego.
+Se crean los cuatro sectores: A, B, C y D.
+El usuario entra al menú de consola.
+Elige un sector para iniciar su riego.
+El sistema verifica que no haya otro sector activo y que alcance el agua.
+Si todo está en orden, inicia el riego y actualiza los valores de consumo.
+El usuario puede detener el riego del sector activo.
+También puede consultar el agua disponible y el consumo total acumulado.
+4.3 Reglas de negocio
+
+Para que todo sea coherente, el sistema sigue estas reglas:
+
+Debe haber una única instancia de ControlRiego.
+Se administran cuatro sectores de cultivo.
+Solo un sector puede regar a la vez, ya que el modelo tiene un único atributo sectorActivo.
+No se puede iniciar un riego si el agua disponible es menor que el consumo requerido.
+Al iniciar el riego, ese consumo se descuenta del agua disponible.
+El consumo total aumenta con cada riego iniciado correctamente.
+Al detener el riego, el sector pasa a estado inactivo.
+Detener un riego no devuelve el agua que ya se consumió.
+No se puede detener un riego si no hay ningún sector activo.
+5. Diseño de clases
+
+El diseño se compone de tres clases principales.
+
+5.1 Clase ControlRiego
+
+Es el corazón del sistema. Administra las operaciones generales de riego y mantiene el estado compartido de los recursos.
+
+Atributos:
+
+instancia: ControlRiego: referencia estática a la única instancia de la clase.
+aguaDisponible: double: agua que queda en el depósito.
+consumoTotal: double: agua consumida hasta el momento.
+sectorActivo: Sector: sector que está regando actualmente.
+
+Métodos:
+
+ControlRiego(): constructor privado, para que no se pueda instanciar desde otras clases.
+getInstancia(): ControlRiego: devuelve la instancia única.
+iniciarRiego(): inicia el riego de un sector si se cumplen las condiciones.
+detenerRiego(): detiene el riego del sector activo.
+consultarConsumo(): muestra el consumo y el agua disponible.
+5.2 Clase Sector
+
+Representa cada sector de cultivo del sistema.
+
+Atributos:
+
+nombre: String: identificador del sector.
+consumo: double: agua que requiere una operación de riego.
+estado: boolean: indica si el sector está regando o detenido.
+
+Métodos:
+
+Sector(): constructor que inicializa los datos del sector.
+Getters: para consultar sus atributos.
+Setter de estado: para actualizar el estado del riego.
+
+Los cuatro sectores son objetos independientes creados a partir de esta misma clase.
+
+5.3 Clase Main
+
+Es el punto de entrada del programa.
+
+Se encarga de iniciar el sistema, crear los sectores y mostrar un menú interactivo con Scanner.
+
+Todo lo relacionado con el consumo y la disponibilidad de agua debe pasar por ControlRiego, para que Main no modifique esos valores directamente.
+
+Cómo leer las relaciones:
+
+ControlRiego guarda una referencia al sector que está activo.
+Un único ControlRiego administra el estado general del sistema.
+Main usa el controlador y crea los objetos Sector.
+La relación entre Main y ControlRiego es de uso (dependencia), no de herencia.
+7. Patrón Singleton
+7.1 ¿Por qué lo usamos?
+
+El Singleton asegura que una clase tenga una sola instancia y ofrece un punto de acceso global a ella.
+
+En este proyecto tiene sentido aplicarlo a ControlRiego, porque el sistema necesita una única fuente de información sobre el agua disponible, el consumo acumulado y el sector activo.
+
+Si hubiera varias instancias del controlador, cada una podría tener valores distintos de agua y consumo, y eso generaría inconsistencias en la administración del invernadero.
+
+7.2 Implementación
+
+El patrón se implementa con tres elementos:
+
+Un atributo estático privado que guarda la instancia.
+Un constructor privado que impide crear la clase desde afuera.
+Un método estático público, getInstancia(), que devuelve la única instancia y la crea si todavía no existe.
+7.3 Beneficio
+
+Todas las operaciones de riego se ejecutan sobre el mismo controlador. Así la información queda centralizada y no hay distintos "administradores" del agua dentro de la aplicación.
+
+8. Principios SOLID
+
+SOLID es un conjunto de cinco criterios de diseño que ayudan a escribir software más ordenado, fácil de entender y de mantener. Así se aplican acá:
+
+8.1 S — Responsabilidad única
+
+Cada clase debe tener una sola responsabilidad principal.
+
+Aplicación:
+
+ControlRiego administra el riego general, el agua disponible y el consumo.
+Sector representa un sector de cultivo y guarda sus propios datos y estado.
+Main inicia la aplicación y maneja la interacción con el usuario.
+
+Cada clase tiene una función clara y no se concentra toda la lógica en una sola.
+
+8.2 O — Abierto/Cerrado
+
+Una clase debería poder extenderse sin necesidad de modificarla innecesariamente.
+
+Aplicación:
+
+Sector permite crear objetos nuevos con distintos nombres y consumos sin tocar su implementación. Por ejemplo, se podrían sumar sectores creando más objetos de la misma clase.
+
+Eso sí, la lógica de ControlRiego habría que modificarla si se quisiera permitir varios sectores activos a la vez. La arquitectura actual está pensada a propósito para un solo sector activo.
+
+8.3 L — Sustitución de Liskov
+
+Los objetos de una clase derivada deberían poder reemplazar a los de su clase base sin alterar el comportamiento esperado.
+
+Aplicación:
+
+En esta versión no usamos herencia ni hay clases derivadas de Sector, así que este principio no se aplica directamente. Dejamos constancia de que no hace falta forzar una herencia artificial para cumplir el objetivo del proyecto.
+
+8.4 I — Segregación de interfaces
+
+Una clase no debería estar obligada a implementar métodos que no necesita.
+
+Aplicación:
+
+La solución actual no usa interfaces, porque las operaciones son pocas y las resuelven las clases definidas. Crear interfaces solo por cumplir sumaría complejidad sin aportar nada.
+
+Este principio podría cobrar sentido en una ampliación futura, por ejemplo, si se incorporaran distintos tipos de controladores o dispositivos de riego.
+
+8.5 D — Inversión de dependencias
+
+Los módulos de alto nivel no deberían depender de implementaciones concretas, sino de abstracciones.
+
+Aplicación:
+
+En esta primera versión, Main usa directamente ControlRiego y el controlador trabaja con objetos Sector. Es decir, las dependencias siguen siendo concretas y el principio no se cumple del todo.
+
+En una evolución futura se podrían introducir abstracciones para separar la lógica de gestión de los mecanismos de almacenamiento o de comunicación con dispositivos externos.
+
+9. Alcance y limitaciones
+
+El proyecto es un prototipo académico de consola.
+
+Incluye:
+
+Administración de cuatro sectores.
+Inicio y detención del riego.
+Control de la disponibilidad de agua.
+Registro del consumo acumulado.
+Validación de las operaciones.
+Implementación del patrón Singleton.
+
+No incluye:
+
+Conexión con sensores de humedad.
+Activación real de bombas o electroválvulas.
+Control automático según el clima.
+Persistencia en base de datos.
+Riego simultáneo de varios sectores.
+Gestión de usuarios y permisos.
+
+Estos límites mantienen el alcance bajo control y permiten concentrarnos en aplicar bien el Singleton y los conceptos de programación orientada a objetos.
+
+10. Conclusión
+
+El Sistema de Control de Riego nos permitió trabajar sobre un problema concreto del ámbito agrícola: administrar un recurso limitado a través de un control centralizado.
+
+Aplicar Singleton en ControlRiego garantiza que todas las operaciones se hagan con una única instancia, lo que evita inconsistencias en el agua disponible y en el registro del consumo.
+
+Además, separar las responsabilidades entre ControlRiego, Sector y Main da como resultado una solución ordenada y fácil de seguir.
+
+Por último, el análisis de SOLID nos ayudó a ver qué principios se aplican directamente, cuáles no hacen falta en esta primera versión y cuáles podrían incorporarse más adelante.
+
+El resultado es una aplicación sencilla, pero apoyada en un problema de negocio real y en conceptos importantes del diseño de software.
+
+
+Cómo leer las relaciones:
+
+ControlRiego guarda una referencia al sector que está activo.
+Un único ControlRiego administra el estado general del sistema.
+Main usa el controlador y crea los objetos Sector.
+La relación entre Main y ControlRiego es de uso (dependencia), no de herencia.
+7. Patrón Singleton
+7.1 ¿Por qué lo usamos?
+
+El Singleton asegura que una clase tenga una sola instancia y ofrece un punto de acceso global a ella.
+
+En este proyecto tiene sentido aplicarlo a ControlRiego, porque el sistema necesita una única fuente de información sobre el agua disponible, el consumo acumulado y el sector activo.
+
+Si hubiera varias instancias del controlador, cada una podría tener valores distintos de agua y consumo, y eso generaría inconsistencias en la administración del invernadero.
+
+7.2 Implementación
+
+El patrón se implementa con tres elementos:
+
+Un atributo estático privado que guarda la instancia.
+Un constructor privado que impide crear la clase desde afuera.
+Un método estático público, getInstancia(), que devuelve la única instancia y la crea si todavía no existe.
+7.3 Beneficio
+
+Todas las operaciones de riego se ejecutan sobre el mismo controlador. Así la información queda centralizada y no hay distintos "administradores" del agua dentro de la aplicación.
+
+8. Principios SOLID
+
+SOLID es un conjunto de cinco criterios de diseño que ayudan a escribir software más ordenado, fácil de entender y de mantener. Así se aplican acá:
+
+8.1 S — Responsabilidad única
+
+Cada clase debe tener una sola responsabilidad principal.
+
+Aplicación:
+
+ControlRiego administra el riego general, el agua disponible y el consumo.
+Sector representa un sector de cultivo y guarda sus propios datos y estado.
+Main inicia la aplicación y maneja la interacción con el usuario.
+
+Cada clase tiene una función clara y no se concentra toda la lógica en una sola.
+
+8.2 O — Abierto/Cerrado
+
+Una clase debería poder extenderse sin necesidad de modificarla innecesariamente.
+
+Aplicación:
+
+Sector permite crear objetos nuevos con distintos nombres y consumos sin tocar su implementación. Por ejemplo, se podrían sumar sectores creando más objetos de la misma clase.
+
+Eso sí, la lógica de ControlRiego habría que modificarla si se quisiera permitir varios sectores activos a la vez. La arquitectura actual está pensada a propósito para un solo sector activo.
+
+8.3 L — Sustitución de Liskov
+
+Los objetos de una clase derivada deberían poder reemplazar a los de su clase base sin alterar el comportamiento esperado.
+
+Aplicación:
+
+En esta versión no usamos herencia ni hay clases derivadas de Sector, así que este principio no se aplica directamente. Dejamos constancia de que no hace falta forzar una herencia artificial para cumplir el objetivo del proyecto.
+
+8.4 I — Segregación de interfaces
+
+Una clase no debería estar obligada a implementar métodos que no necesita.
+
+Aplicación:
+
+La solución actual no usa interfaces, porque las operaciones son pocas y las resuelven las clases definidas. Crear interfaces solo por cumplir sumaría complejidad sin aportar nada.
+
+Este principio podría cobrar sentido en una ampliación futura, por ejemplo, si se incorporaran distintos tipos de controladores o dispositivos de riego.
+
+8.5 D — Inversión de dependencias
+
+Los módulos de alto nivel no deberían depender de implementaciones concretas, sino de abstracciones.
+
+Aplicación:
+
+En esta primera versión, Main usa directamente ControlRiego y el controlador trabaja con objetos Sector. Es decir, las dependencias siguen siendo concretas y el principio no se cumple del todo.
+
+En una evolución futura se podrían introducir abstracciones para separar la lógica de gestión de los mecanismos de almacenamiento o de comunicación con dispositivos externos.
+
+9. Alcance y limitaciones
+
+El proyecto es un prototipo académico de consola.
+
+Incluye:
+
+Administración de cuatro sectores.
+Inicio y detención del riego.
+Control de la disponibilidad de agua.
+Registro del consumo acumulado.
+Validación de las operaciones.
+Implementación del patrón Singleton.
+
+No incluye:
+
+Conexión con sensores de humedad.
+Activación real de bombas o electroválvulas.
+Control automático según el clima.
+Persistencia en base de datos.
+Riego simultáneo de varios sectores.
+Gestión de usuarios y permisos.
+
+Estos límites mantienen el alcance bajo control y permiten concentrarnos en aplicar bien el Singleton y los conceptos de programación orientada a objetos.
+
+10. Conclusión
+
+El Sistema de Control de Riego nos permitió trabajar sobre un problema concreto del ámbito agrícola: administrar un recurso limitado a través de un control centralizado.
+
+Aplicar Singleton en ControlRiego garantiza que todas las operaciones se hagan con una única instancia, lo que evita inconsistencias en el agua disponible y en el registro del consumo.
+
+Además, separar las responsabilidades entre ControlRiego, Sector y Main da como resultado una solución ordenada y fácil de seguir.
+
+Por último, el análisis de SOLID nos ayudó a ver qué principios se aplican directamente, cuáles no hacen falta en esta primera versión y cuáles podrían incorporarse más adelante.
+
+El resultado es una aplicación sencilla, pero apoyada en un problema de negocio real y en conceptos importantes del diseño de software.
